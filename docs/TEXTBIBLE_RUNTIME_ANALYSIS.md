@@ -55,3 +55,22 @@ Não foi alterado o loader nesta etapa porque os assets TextBible reais não est
 - Os arquivos P3D/TextBible e RCF proprietários não estão no repositório.
 - Não foi feita extração do APK nem teste visual da TextBible alterada.
 - Não existe ainda implementação PT-BR no runtime, patch de recursos, catálogo completo de strings ou build traduzida.
+
+
+## Inventário automático dos recursos locais
+
+Os recursos-base já fornecidos anteriormente foram localizados na Biblioteca de arquivos desta conversa, incluindo:
+- `srr2.p3d` e cópias numeradas;
+- `srr2android.p3d`;
+- `srr2pc.p3d`;
+- `srr2android_menu_ptbr_test.p3d`;
+- `scripts.rcf`.
+
+Eles não estão versionados no fork, e não devem ser adicionados ao Git por conterem dados proprietários do jogo. Para evitar novas solicitações repetidas, foi adicionada a ferramenta `tools/find_game_resources.py`. Ela faz uma busca recursiva, somente leitura, por recursos P3D/RCF e fontes, lista tamanho e caminho e pode gerar inventário JSON com SHA-256.
+
+Uso no checkout do projeto:
+```bash
+python3 tools/find_game_resources.py --root "/caminho/para/a/pasta/do/jogo" --hash --json game-resources.json
+```
+
+Também aceita múltiplas pastas com `--root` repetido ou a variável de ambiente `SIMPSONS_GAME_ROOT`. A ferramenta não acessa diretamente a Biblioteca privada do ChatGPT: os recursos já localizados nela precisam estar disponíveis em uma pasta local de trabalho para que o script os catalogue. O script não modifica, copia nem publica os assets.
