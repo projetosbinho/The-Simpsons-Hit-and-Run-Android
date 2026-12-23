@@ -12,9 +12,15 @@ Registrar o estado técnico do port herdado de Carlox33 antes de qualquer altera
 
 ## Verificações
 - Configura Java 17 e os componentes Android usados pelo projeto.
+- Instala o FFmpeg Prefab 6.0 no Maven local do runner. O pacote é distribuído como arquivo de release pelo mantenedor do ndk-pkg, não como dependência disponível no Maven Central.
 - Compila o APK debug com Gradle/CMake para todas as ABIs configuradas (`armeabi-v7a` e `arm64-v8a`).
 - Confirma que o checkout corresponde exatamente ao SHA da baseline.
 - Guarda a identidade do commit, APKs gerados e logs disponíveis como artefato do GitHub Actions.
+
+## Resultados já observados
+- Run `51351475841`: falhou na configuração do Android SDK ao tentar instalar o pacote obsoleto `tools`. O workflow foi corrigido para instalar `platform-tools`.
+- Run `51352168367`: configuração do SDK concluída; a compilação Gradle falhou porque `com.fpliu.ndk.pkg.prefab.android.21:ffmpeg:6.0` não está publicado nos repositórios Maven consultados. A análise do exemplo oficial do pacote confirmou que o arquivo FFmpeg 6.0 é distribuído separadamente em uma release do repositório `ndk-pkg-prefab-aar-maven-repo`.
+- O workflow foi atualizado para baixar esse arquivo, validar seu SHA-256 pelo manifesto da release e extraí-lo no Maven local antes da compilação. A nova execução ainda precisa confirmar que a dependência foi instalada e que o build avança.
 
 ## Limites
 Build bem-sucedido comprova compilação nesse ambiente; não comprova que o jogo inicia, que todas as fases funcionam ou que não há falhas em execução. Na inspeção inicial não foi identificada uma suíte própria de testes automatizados de gameplay. Testes funcionais no Android e análise de logs serão registrados separadamente.
