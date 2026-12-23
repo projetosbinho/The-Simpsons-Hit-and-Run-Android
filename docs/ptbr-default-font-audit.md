@@ -111,3 +111,8 @@ Referências públicas de código-fonte:
 - `https://github.com/FlexodMR/Simpsons/blob/0175e503279bd67fd23c16ac20359dcf75615507/game/libs/pure3d/toollib/src/tlFont.cpp`
 - `https://github.com/Svxy/The-Simpsons-Hit-and-Run/blob/0cf35df0a921a803a69d0da4c2aca02aa2543f03/game/build/art/frontend/buildtext.bat`
 - `https://github.com/Svxy/The-Simpsons-Hit-and-Run/blob/0cf35df0a921a803a69d0da4c2aca02aa2543f03/game/build/art/frontend/buildfonts.bat`
+Foi adicionado ao fork o utilitário `tools/add_ptbr_unicode_to_list.py`.
+Ele recebe uma lista `srr2.X`, preserva o original e cria uma cópia com os
+codepoints PT-BR que estiverem faltando. Instruções:
+`tools/README_add_ptbr_unicode_to_list.md`. O utilitário prepara a entrada
+para `p3dmakefont -u`; ele não gera nem instala fontes por conta própria.
