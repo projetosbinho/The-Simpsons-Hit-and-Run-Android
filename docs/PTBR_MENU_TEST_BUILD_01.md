@@ -1,25 +1,38 @@
 # PT-BR menu smoke test — build 01
 
-Status: **NOT VALIDATED — do not install this file in the game.**
+Status: **Library test asset structurally audited; not device-tested. The separately downloaded `srr2android_menu_ptbr_test_v2.p3d` is not yet audited.**
 
-This document previously described a locally generated P3D output, 39 applied strings, a 653,588-byte size, and a SHA-256 value. Those claims were written without a reproducible build artifact and structural audit being retained in the project. They must not be treated as verified build results.
+## Audited Library files
 
-## What is currently verified
+- Original: `srr2android.p3d`
+  - Size: 653,434 bytes
+  - SHA-256: `5e83b1b4509cdad1685a87b5f2e128e01d6135b62ff7b44775f01536bd99507d`
+- Test asset: `srr2android_menu_ptbr_test.p3d`
+  - Size: 653,434 bytes
+  - SHA-256: `5799b7a7491376b016d107d241492906eb1a75847fda24fbb6b5f78a348cd24c`
 
-- The Library contains the original `srr2android.p3d` (653,434 bytes).
-- The Library also contains an earlier file named `srr2android_menu_ptbr_test.p3d` (653,434 bytes).
-- These two Library files have the same length but differ in 34 byte positions. This alone does not establish which strings changed or whether the test is valid.
-- The file downloaded to the user's Galaxy A22 reports 653,588 bytes, starts with the P3D signature `P3D\xff`, and reports SHA-256 `8216a9a6061b7e80d668942830abea29769f23fad51ac45b74b9f7ba3bb146fa`. The downloaded file's bytes have not yet been independently inspected in the build environment.
+## Structural audit
 
-## Required before any device test
+Both files parse as P3D TextBible assets. They contain the same five language chunks (E, F, G, I, S), each with 1,705 entries. Hash keys and entry counts remain consistent.
 
-1. Obtain the exact downloaded `srr2android_menu_ptbr_test_v2.p3d` bytes in the project workspace.
-2. Parse the P3D root and every TextBible LANGUAGE chunk.
-3. Compare all language chunks against the original by language ID and string hash.
-4. Enumerate every changed string and verify its UTF-16 text, offsets, counts, and chunk/file sizes.
-5. Confirm that non-target chunks are unchanged and that the original file was not modified.
-6. Only then issue a new validation report and decide whether a backed-up in-game resource replacement is appropriate.
+Compared by string hash, the Library test asset changes exactly six entries:
+- Chunk E: `0x000FB21B` LOAD GAME → CARREGAR
+- Chunk E: `0x00122396` OPTIONS → OPÇÕES
+- Chunk E: `0x00127061` OPTIONS → OPÇÕES
+- Chunk E: `0x0023A9D6` NEW GAME → INICIAR
+- Chunk F: `0x00122396` OPTIONS → OPÇÕES
+- Chunk F: `0x00127061` OPTIONS → OPÇÕES
 
-## Safety
+Chunks G, I, and S are byte-identical to the original. The original asset was not modified.
 
-Do not replace any game resource or APK with this file until the checks above pass. A valid P3D signature and matching file hash/size metadata are not proof that the internal TextBible data is correct. The file has not been confirmed working on the Samsung Galaxy A22.
+## Important distinction: downloaded v2 file
+
+The file downloaded to the user's Galaxy A22 was reported by the device as 653,588 bytes, with P3D signature `P3D\xff` and SHA-256 `8216a9a6061b7e80d668942830abea29769f23fad51ac45b74b9f7ba3bb146fa`. Its exact bytes are not currently available in the project workspace, so its internal chunks and strings have **not** been audited. Do not assume it is identical to the Library test asset described above.
+
+## Translation approval status
+
+The organized 1,705-entry catalog currently has zero entries marked as approved. The six strings above are observed changes in the existing Library test asset, not evidence that a full menu translation has been reviewed or approved.
+
+## Device test status and safety
+
+No P3D test has been confirmed working on the Samsung Galaxy A22. Do not replace any game resource with the downloaded v2 file. First obtain and audit its exact bytes, then identify the resource-loading path and prepare a backup-based test. A valid P3D signature alone is not proof of correct internal content or game compatibility.
