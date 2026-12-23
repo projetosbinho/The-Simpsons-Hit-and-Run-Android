@@ -96,6 +96,8 @@ def read_textbible(path: Path, min_length: int = 2) -> list[Chunk]:
         if offset + 12 > end:
             raise ValueError(f"{path}: truncated child chunk header at 0x{offset:x}")
         chunk_id, chunk_size, chunk_total = struct.unpack_from("<III", data, offset)
+        if chunk_id != 0x0001800E:
+            raise ValueError(f"{path}: unexpected language chunk ID 0x{chunk_id:08x}")
         if chunk_size < 12 or chunk_total != chunk_size or offset + chunk_size > end:
             raise ValueError(f"{path}: invalid child chunk size at 0x{offset:x}")
         raw = data[offset : offset + chunk_size]
