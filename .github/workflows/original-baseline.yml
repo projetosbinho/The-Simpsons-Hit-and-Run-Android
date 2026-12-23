@@ -60,7 +60,7 @@ jobs:
           grep -F "  ${FFMPEG_ARCHIVE}" "${checksums}" | (cd /tmp && sha256sum --check -)
 
           mkdir -p "${HOME}/.m2/repository"
-          tar -xJf "${archive}" -C "${HOME}/.m2/repository"
+          tar -xJf "${archive}" --strip-components=1 -C "${HOME}/.m2/repository"
           test -f "${HOME}/.m2/repository/com/fpliu/ndk/pkg/prefab/android/21/ffmpeg/6.0/ffmpeg-6.0.pom"
           test -f "${HOME}/.m2/repository/com/fpliu/ndk/pkg/prefab/android/21/ffmpeg/6.0/ffmpeg-6.0.aar"
 
