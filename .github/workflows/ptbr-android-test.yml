@@ -63,14 +63,13 @@ jobs:
           test -f "${HOME}/.m2/repository/com/fpliu/ndk/pkg/prefab/android/21/ffmpeg/6.0/ffmpeg-6.0.aar"
 
       - name: Record source revision
-        working-directory: .
         run: |
           {
             echo "Requested branch: ${BUILD_REF}"
             echo "Built commit: $(git rev-parse HEAD)"
             echo "Workflow commit: ${GITHUB_SHA}"
           } | tee ptbr-build-identity.txt
-          test "$(git branch --show-current)" = "${BUILD_REF}"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
 
       - name: Build debug APK (armeabi-v7a and arm64-v8a)
         working-directory: android-project
