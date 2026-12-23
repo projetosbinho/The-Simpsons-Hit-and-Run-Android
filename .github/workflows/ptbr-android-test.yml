@@ -2,6 +2,15 @@ name: PT-BR Android test APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/pt-br-language
+    paths:
+      - '.github/workflows/ptbr-android-test.yml'
+      - 'android-project/**'
+      - 'code/**'
+      - 'libs/**'
+      - 'CMakeLists.txt'
 
 permissions:
   contents: read
