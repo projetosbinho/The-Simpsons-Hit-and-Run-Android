@@ -223,3 +223,27 @@ Ainda não foi aplicado nenhum patch ao P3D. A igualdade das chaves prova que a 
 ### Ajuste do normalizador após revisão de contexto
 
 A primeira regra experimental também convertia `ü` em `â`, mas a inspeção de contexto mostrou ocorrências válidas na grafia portuguesa antiga (por exemplo, `Delinqüentes` e `seqüência`). Essa substituição foi removida. A ferramenta agora preserva `ü` e só converte `Ü` maiúsculo em `Â` nos casos identificados como corrupção de `CÜMERA`. O catálogo de revisão foi regenerado: 401 linhas recebem sugestão de reparação. Ainda é necessária revisão editorial, inclusive para atualizar grafias antigas conforme o português brasileiro atual.
+
+
+## Patcher seguro baseado em hashes
+
+Foi adicionada `tools/patch_textbible.py`. A ferramenta:
+- aceita um CSV com hash, texto traduzido e coluna de aprovação explícita;
+- altera somente o chunk de idioma escolhido (padrão `E`);
+- reconstrói o buffer UTF-16 e recalcula os offsets por hash;
+- atualiza os tamanhos do chunk, do root e do arquivo P3D;
+- relê e valida o arquivo reconstruído antes de gravar;
+- exige caminho de saída diferente do original e nunca sobrescreve a entrada;
+- recusa CSV sem linhas explicitamente aprovadas ou com hashes desconhecidos/duplicados.
+
+O catálogo de revisão atual ainda **não** contém a coluna `approved`; portanto, o patcher não aplica automaticamente nenhuma das 1.705 sugestões. A aprovação editorial deve ser explícita antes de criar uma build.
+
+O algoritmo de reconstrução foi exercitado em memória com os arquivos reais: usando as quatro alterações encontradas no chunk `E` de `srr2android_menu_ptbr_test.p3d`, o buffer reconstruído manteve as 1.705 chaves, preservou os textos não aprovados e reproduziu as quatro strings de teste no chunk `E`. A comparação também revelou duas alterações adicionais no chunk `F` desse arquivo de teste; elas não são aplicadas ao chunk `E`. O teste confirma a lógica de reconstrução, não uma execução do novo script no dispositivo Android.
+
+Uso depois de revisar e adicionar uma coluna `approved` ao CSV:
+```bash
+python3 tools/patch_textbible.py srr2android.p3d revisao-aprovada.csv \
+  --language E --output srr2android_ptbr.p3d
+```
+
+O primeiro alvo recomendado é manter o ID de idioma `E` e substituir somente o conteúdo textual do chunk inglês por PT-BR revisado. Isso evita introduzir agora um sexto idioma ou alterar o seletor de idioma. As vozes continuam independentes e podem permanecer em inglês. Essa estratégia ainda depende de validar a fonte, os glifos, limites de interface e o carregamento do P3D no APK.
