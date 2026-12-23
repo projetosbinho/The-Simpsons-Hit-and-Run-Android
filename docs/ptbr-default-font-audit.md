@@ -70,3 +70,44 @@ pelo conteúdo desse arquivo de entrada ou por outra regra do gerador.
 4. Manter essa experiência separada da fonte efetiva do menu: o mapeamento
    TextStyle → `.ts` → `Font data` ainda precisa ser resolvido nos assets
    Scrooby da instalação.
+## Semântica confirmada de `p3dmakefont -u`
+
+Foi localizada uma cópia pública do código-fonte da ferramenta Pure3D `p3dmakefont`
+(repositório `FlexodMR/Simpsons`, diretório `game/libs/pure3d/tools/commandline/p3dmakefont`).
+O arquivo `p3dmakefont.sc` define `-u` como `--unicode-list-file`, isto é, um
+arquivo com a lista de códigos Unicode a incluir na fonte. `main.cpp` chama
+`ReadFromCharFile(..., true)`: cada token separado por espaço, vírgula, tabulação
+ou quebra de linha é interpretado como um número hexadecimal e passado a
+`tlTypeFace::AddCharacter()`.
+
+Também foi localizado `build/art/frontend/buildtext.bat` no repositório público
+`Svxy/The-Simpsons-Hit-and-Run`. Ele mostra que `srr2.X` é montado concatenando
+os arquivos `srr2.E`, `srr2.F`, `srr2.G`, `srr2.I`, `srr2.S` e `nullchar.txt`,
+após a compilação das planilhas da TextBible. Portanto, `srr2.X` é efetivamente
+a lista de codepoints da TextBible usada para decidir quais caracteres serão
+incluídos nas fontes Pure3D.
+
+O mesmo arquivo de build usa `srr2.X` para gerar as fontes Scrooby de frontend
+(fontes `boulder`, `UNIVER01` e `swz721mi`), não apenas a fonte padrão embutida.
+Isso torna a lista Unicode da TextBible uma causa concreta e abrangente a
+investigar para os caracteres PT-BR ausentes nas fontes geradas.
+
+### Consequência prática
+
+A correção no processo de geração é acrescentar à lista Unicode os codepoints
+necessários à tradução, em hexadecimal, antes de gerar as fontes Pure3D. Os
+codepoints que faltam na fonte padrão auditada são:
+
+`00E3 00F5 00C0 00C3 00C2 00D4 00D5 00C7`
+
+Essa descoberta explica a ausência na fonte padrão gerada, mas ainda não
+identifica qual dos arquivos de fonte Scrooby efetivamente desenha cada menu
+na instalação Android. Não substituir arquivos de fonte até mapear o
+TextStyle → `.ts` → `Font data` real do menu.
+
+Referências públicas de código-fonte:
+- `https://github.com/FlexodMR/Simpsons/blob/0175e503279bd67fd23c16ac20359dcf75615507/game/libs/pure3d/tools/commandline/p3dmakefont/p3dmakefont.sc`
+- `https://github.com/FlexodMR/Simpsons/blob/0175e503279bd67fd23c16ac20359dcf75615507/game/libs/pure3d/tools/commandline/p3dmakefont/main.cpp`
+- `https://github.com/FlexodMR/Simpsons/blob/0175e503279bd67fd23c16ac20359dcf75615507/game/libs/pure3d/toollib/src/tlFont.cpp`
+- `https://github.com/Svxy/The-Simpsons-Hit-and-Run/blob/0cf35df0a921a803a69d0da4c2aca02aa2543f03/game/build/art/frontend/buildtext.bat`
+- `https://github.com/Svxy/The-Simpsons-Hit-and-Run/blob/0cf35df0a921a803a69d0da4c2aca02aa2543f03/game/build/art/frontend/buildfonts.bat`
