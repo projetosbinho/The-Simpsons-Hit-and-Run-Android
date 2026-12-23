@@ -11,6 +11,9 @@ Pesquisa inicial no código do port Android, sem alteração de runtime ainda. A
 - `FeTextBible`/ `FeLanguage` carregam e selecionam recursos de texto por identificador de idioma e hash de chave. É necessário incluir uma tabela de textos com as chaves/hash compatíveis e a letra de idioma esperada.
 - `android-project/app/build.gradle` configura build nativa Android e não mostra uma pipeline simples de recursos de localização Java que resolva o TextBible do jogo.
 
+## Descoberta adicional sobre os recursos (documentação pública do port)
+A documentação pública de instalação do port identifica os arquivos de diálogo por idioma: inglês `dialog.rcf`, espanhol `dialogs.rcf`, francês `dialogf.rcf` e alemão `dialogg.rcf`. Ela também informa que os assets base são comuns entre PAL/NTSC, enquanto o arquivo de diálogo muda por idioma. Referência: [INSTALLATION.md do port original](https://github.com/Carlox33/The-Simpsons-Hit-and-Run-Android/blob/master/INSTALLATION.md). Isso indica que tradução de texto de UI e tradução de áudio/diálogo são trilhas técnicas separadas; não assumir que adicionar PT-BR ao seletor traduz áudio ou missões faladas.
+
 ## Bloqueio de recursos
 Os arquivos de dados Scrooby/P3D necessários para os textos e para a tela de seleção não estão no repositório de código. O arquivo `srr2.p3d` do APK Android observado anteriormente tem tamanho diferente do arquivo de referência PC; não é seguro substituir um pelo outro. O APK 1.0.9 e seus recursos proprietários não serão publicados neste repositório.
 
