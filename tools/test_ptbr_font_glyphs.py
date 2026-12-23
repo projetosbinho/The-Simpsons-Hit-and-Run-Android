@@ -75,7 +75,7 @@ def read_pstring(data: bytes, offset: int, limit: int) -> tuple[str, int]:
     if offset + size > limit:
         raise ValueError("P3D Pascal string exceeds chunk")
     raw = data[offset:offset + size]
-    return raw.decode("latin-1"), offset + size
+    return raw.decode("latin-1").rstrip("\\x00"), offset + size
 
 
 def font_name(data: bytes, chunk: Chunk) -> str:
@@ -154,7 +154,7 @@ def extract_embedded_p3d(header: str) -> bytes:
     return bytes(int(value, 16) for value in values)
 
 
-def inspect(path: Path) -> list[dict]:
+def inspect_file(path: Path) -> list[dict]:
     raw = path.read_bytes()
     if path.suffix.lower() == ".h":
         raw = extract_embedded_p3d(raw.decode("utf-8", errors="replace"))
@@ -223,15 +223,32 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    if not args.input.is_file():
-        print(f"Arquivo não encontrado: {args.input}", file=sys.stderr)
+    if not args.input.exists():
+        print(f"Caminho não encontrado: {args.input}", file=sys.stderr)
         return 2
-    try:
-        fonts = inspect(args.input)
-        return 0 if describe(args.input, fonts, args.required, args.json) else 1
-    except (OSError, UnicodeError, ValueError, struct.error) as exc:
-        print(f"ERRO: {exc}", file=sys.stderr)
+
+    if args.input.is_dir():
+        candidates = sorted(args.input.rglob("*.p3d"))
+        candidates += sorted(args.input.rglob("defaultfont.h"))
+        if not candidates:
+            print("Nenhum .p3d ou defaultfont.h encontrado.", file=sys.stderr)
+            return 2
+    else:
+        candidates = [args.input]
+
+    overall_ok = True
+    found_any_font = False
+    for candidate in candidates:
+        try:
+            fonts = inspect_file(candidate)
+            found_any_font = True
+            if not describe(candidate, fonts, args.required, args.json):
+                overall_ok = False
+        except (OSError, UnicodeError, ValueError, struct.error) as exc:
+            print(f"IGNORADO {candidate}: {exc}", file=sys.stderr)
+    if not found_any_font:
         return 2
+    return 0 if overall_ok else 1
 
 
 if __name__ == "__main__":
