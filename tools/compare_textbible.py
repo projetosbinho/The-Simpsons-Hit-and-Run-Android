@@ -44,7 +44,7 @@ def read_textbible(path: Path) -> dict[str, dict[str, object]]:
     cursor += 4
     language_string_len = root_payload[cursor]
     cursor += 1
-    language_ids = root_payload[cursor : cursor + language_string_len].decode(
+    language_ids = root_payload[cursor : cursor + language_string_len].rstrip(b"\\0").decode(
         "ascii", errors="strict"
     )
     if len(language_ids) != num_languages:
