@@ -69,6 +69,9 @@ public:
     // get/set current locale language
     //
     static void SetCurrentLanguage( const Scrooby::XLLanguage language );
+
+    // Change localized text without changing the dialogue voice language.
+    static void SetCurrentTextLanguage( const Scrooby::XLLanguage language );
     static Scrooby::XLLanguage GetCurrentLanguage();
     static bool IsTextBibleLoaded();
 
