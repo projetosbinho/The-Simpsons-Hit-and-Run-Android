@@ -173,3 +173,48 @@ Foi gerado, fora do repositório, o arquivo `srr2android_ptbr_reference_catalog.
 - A coluna de alinhamento avisa que o ordinal é heurístico; não deve ser usado sozinho para gravar traduções no asset.
 
 A variante `srr2(1).p3d` foi classificada como uma revisão distinta do TextBible multilíngue: seus chunks `E/F/G/S` contêm amostras coerentes em inglês, francês, alemão e espanhol, enquanto o chunk `I` retorna marcadores `???` na extração heurística. Seus tamanhos e contagens não correspondem ao Android atual, portanto não será usada como fonte direta de patch.
+
+
+## Correção importante: comparação por chave real do TextBible (23/12/2026)
+
+A comparação anterior por ordinal de strings era apenas exploratória. Ela indicou 88 textos iguais, mas esse número **não deve ser usado**: a ordem dos offsets não é a chave de identidade. A análise agora foi refeita pelo identificador real usado pelo runtime.
+
+O código-fonte confirma o formato:
+- `FeTextBibleLoader::LoadLanguage()` lê `languageID`, `m_numStrings`, `m_modulo`, `m_bufferSize`, seguido pelos arrays `m_hashes[]`, `m_offsets[]` e pelo buffer UTF-16.
+- `FeLanguage::GetString(hash)` procura o hash em `m_hashes[]` e retorna `m_buffer + (m_offsets[i] / 2)`.
+- Assim, a associação correta é `hash -> offset -> string`, não a posição da string na varredura.
+
+A ferramenta `tools/compare_textbible.py` foi atualizada para validar a estrutura completa e comparar por hash real. Testes com os recursos locais confirmaram:
+- Cada chunk de idioma do Android contém 1.705 entradas e o mesmo conjunto de 1.705 hashes.
+- Cada chunk da referência PC também contém 1.705 entradas, com o mesmo conjunto de hashes.
+- Os cinco chunks PC (`E/F/G/I/S`) contêm o mesmo texto português.
+- Android E vs. referência PC E: 1.705 chaves em comum, nenhuma ausente; 209 textos iguais e 1.496 diferentes.
+- Android F/G/I/S vs. referência PC E: respectivamente 161, 172, 5 e 198 textos iguais; todas as 1.705 chaves também estão presentes.
+
+O catálogo `srr2android_ptbr_reference_catalog.csv` foi regenerado por hash e agora contém 1.705 linhas com chave, offsets reais do buffer e os dois textos. Ele substitui a versão anterior baseada em ordinal; use apenas esta versão atualizada.
+
+### Reparação conservadora dos caracteres legados
+
+A referência PC contém substituições sistemáticas nos textos portugueses. Exemplos confirmados pelo contexto:
+- `NÄO` → `NÃO`
+- `Caminhäo` → `Caminhão`
+- `AßÄO` → `AÇÃO`
+- `AVÑ` → `AVÔ`
+- `CÜMERA` → `CÂMERA`
+- `CAMINHÖES` → `CAMINHÕES`
+
+Foi adicionada `tools/normalize_ptbr_reference.py`, que sugere apenas substituições de caracteres conhecidas e grava um novo CSV; não modifica P3D. O catálogo de revisão `srr2android_ptbr_review_catalog.csv` contém 1.705 linhas e 405 sugestões de reparação de caracteres. Todas as sugestões estão marcadas para revisão editorial: não são aprovadas automaticamente e não devem ser aplicadas em assets sem validação contextual.
+
+Exemplo:
+```bash
+python3 tools/compare_textbible.py srr2android.p3d srr2pc.p3d \
+  --target-language E --source-language E \
+  --format csv --output android-vs-ptbr.csv
+
+python3 tools/normalize_ptbr_reference.py android-vs-ptbr.csv \
+  --output android-vs-ptbr-review.csv
+```
+
+O normalizador espera a coluna `source_text` do comparador. O catálogo gerado manualmente para a Biblioteca usa a coluna `ptbr_reference_raw`; nesse caso, passe `--source-column ptbr_reference_raw`.
+
+Ainda não foi aplicado nenhum patch ao P3D. A igualdade das chaves prova que a referência pode ser associada sem depender da ordem, mas a transferência exige revisão dos 1.496 textos diferentes, correção editorial, análise de comprimento/offsets e teste de glifos/fontes antes de reconstruir o buffer.
