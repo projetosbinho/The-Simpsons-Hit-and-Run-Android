@@ -57,7 +57,7 @@ jobs:
 
           curl --fail --location --retry 3 "${base_url}/${FFMPEG_ARCHIVE}" --output "${archive}"
           curl --fail --location --retry 3 "${base_url}/sha256sums.txt" --output "${checksums}"
-          grep -F "  ${FFMPEG_ARCHIVE}" "${checksums}" | sha256sum --check -
+          grep -F "  ${FFMPEG_ARCHIVE}" "${checksums}" | (cd /tmp && sha256sum --check -)
 
           mkdir -p "${HOME}/.m2/repository"
           tar -xJf "${archive}" -C "${HOME}/.m2/repository"
