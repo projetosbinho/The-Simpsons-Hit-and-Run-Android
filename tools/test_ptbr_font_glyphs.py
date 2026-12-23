@@ -75,7 +75,7 @@ def read_pstring(data: bytes, offset: int, limit: int) -> tuple[str, int]:
     if offset + size > limit:
         raise ValueError("P3D Pascal string exceeds chunk")
     raw = data[offset:offset + size]
-    return raw.decode("latin-1").rstrip("\\x00"), offset + size
+    return raw.decode("latin-1").rstrip("\x00"), offset + size
 
 
 def font_name(data: bytes, chunk: Chunk) -> str:
