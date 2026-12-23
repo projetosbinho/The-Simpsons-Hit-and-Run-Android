@@ -41,7 +41,8 @@ enum XLLanguage
     XL_SPANISH          = 7,
     XL_NORWEGIAN        = 8,
     XL_JAPANESE         = 9,
-    XL_LAST_LANGUAGE    = 10        // number of languages present
+    XL_PORTUGUESE       = 10,       // Brazilian Portuguese
+    XL_LAST_LANGUAGE    = 11        // number of languages present
 };
 
 const char language_ID[XL_LAST_LANGUAGE]=
@@ -56,6 +57,7 @@ const char language_ID[XL_LAST_LANGUAGE]=
     'S',      // Spanish
     'R',      // noRwegian
     'J',      // Japanese
+    'P',      // Portuguese
 };
 
 enum ErrorLevel
