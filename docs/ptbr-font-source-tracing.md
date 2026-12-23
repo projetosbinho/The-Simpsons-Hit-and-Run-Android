@@ -51,3 +51,23 @@ Precisamos dos arquivos de projeto/tela/página e dos arquivos de estilo e fonte
 - Não copiar assets proprietários para o repositório público.
 - Versionar somente ferramentas, documentação, hashes e resultados técnicos não proprietários.
 - Não modificar fontes do jogo até comprovar a cadeia de referência e preservar os glifos existentes.
+
+
+## Arquivos de frontend prioritários identificados
+
+A documentação comunitária sobre edição de fontes do menu principal aponta os seguintes arquivos dentro de `art/frontend/scrooby/`:
+
+- `backend.p3d`
+- `frontend.p3d`
+- `bootup.p3d`
+- `ingame.p3d`
+- `language.p3d`
+- `minigame.p3d`
+
+Para a identificação sem lacunas, também precisamos da subpasta `art/frontend/scrooby/resource/`, especialmente `resource/pure3d/` e os recursos associados a estilos/fontes. O arquivo `frontend.p3d` é prioridade para o menu principal; os demais permitem confirmar fontes compartilhadas e telas carregadas em outros contextos.
+
+A instalação Android do port usa os assets originais do jogo copiados para a pasta de dados. A documentação de instalação alerta que os assets da versão filtrada do código não são compatíveis com a release oficial. Portanto, a análise deve usar os arquivos da instalação real do usuário, não assets extraídos de uma versão de código diferente.
+
+Referências públicas consultadas:
+- Fórum Donut Team, tópico “Custom Fonts”: identifica os seis arquivos Scrooby acima como arquivos de frontend relevantes para fontes do jogo.
+- Documentação de instalação do port Android: informa que os assets originais de PC devem ser copiados para a pasta de dados do app e alerta contra usar assets de uma versão filtrada/incompatível.
