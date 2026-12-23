@@ -74,3 +74,40 @@ python3 tools/find_game_resources.py --root "/caminho/para/a/pasta/do/jogo" --ha
 ```
 
 Também aceita múltiplas pastas com `--root` repetido ou a variável de ambiente `SIMPSONS_GAME_ROOT`. A ferramenta não acessa diretamente a Biblioteca privada do ChatGPT: os recursos já localizados nela precisam estar disponíveis em uma pasta local de trabalho para que o script os catalogue. O script não modifica, copia nem publica os assets.
+
+
+## Comparação dos TextBible P3D já existentes na Biblioteca (23/12/2026)
+
+Os arquivos foram materializados diretamente da Biblioteca de arquivos já existente; nenhum reenvio foi solicitado. A comparação SHA-256 revelou grupos de cópias idênticas:
+
+| Arquivos | Tamanho | SHA-256 (prefixo) | Resultado |
+|---|---:|---|---|
+| `srr2.p3d`, `srr2android.p3d`, `srr2(3).p3d`, `srr2(5).p3d` | 653.434 bytes | `5e83b1b4509cdad1...` | Idênticos byte a byte |
+| `srr2pc.p3d`, `srr2(2).p3d`, `srr2(4).p3d` | 779.672 bytes | `20921a5735f4f4fa...` | Idênticos byte a byte |
+| `srr2(1).p3d` | 649.768 bytes | `5535117a02f3f2ca...` | Variante distinta |
+| `srr2android_menu_ptbr_test.p3d` | 653.434 bytes | `5799b7a7491376b0...` | Variante de teste |
+
+O arquivo Android principal e o arquivo de teste têm o mesmo tamanho. A comparação byte a byte encontrou 34 bytes diferentes, agrupados em seis strings UTF-16LE alteradas:
+
+| Offset no arquivo | Original | Conteúdo no arquivo de teste |
+|---:|---|---|
+| `0x00A21A` | `LOAD GAME` | `CARREGAR` |
+| `0x00AFEA` | `OPTIONS` | `OPÇÕES` |
+| `0x00B1B2` | `OPTIONS` | `OPÇÕES` |
+| `0x01C816` | `NEW GAME` | `INICIAR` |
+| `0x02F142` | `OPTIONS` | `OPÇÕES` |
+| `0x02F398` | `OPTIONS` | `OPÇÕES` |
+
+Isto comprova que o arquivo de teste já contém uma pequena tradução PT-BR embutida no TextBible. As substituições cabem nos espaços originais e não alteram o tamanho do arquivo. Os caracteres `Ç` e `Õ` estão gravados como codepoints Unicode UTF-16LE (`U+00C7` e `U+00D5`); isso comprova o encoding do texto, mas **não** comprova que a fonte usada pelo jogo tenha os glifos correspondentes.
+
+Os cabeçalhos dos P3D identificam uma coleção TextBible com os IDs de idioma `E F G I S` (inglês, francês, alemão, italiano e espanhol). Não foi encontrado um chunk `P` no cabeçalho analisado. Assim, o asset-base não contém uma localização portuguesa identificada nesta tabela, e o teste PT-BR substituiu entradas existentes em vez de adicionar um sexto idioma.
+
+O arquivo PC é uma variante maior e tem os mesmos bytes de conteúdo que as cópias PC acima; não deve ser tratado como substituto direto do asset Android sem análise de compatibilidade. A variante `srr2(1).p3d` também permanece não classificada.
+
+### Próxima etapa técnica
+
+- Usar a variante de teste como evidência de uma primeira prova de conceito, sem sobrescrever o arquivo-base.
+- Identificar a estrutura/chunks e a localização exata dessas strings no P3D para criar um patcher reproduzível e validado.
+- Extrair um catálogo de todas as strings dos idiomas existentes, separando interface, missões, objetivos e textos auxiliares.
+- Verificar os glifos das fontes Android para `Ç`, `Õ` e demais caracteres portugueses antes de ampliar a tradução.
+- Não ativar ainda o idioma `P` no runtime: os assets examinados ainda não mostram um chunk português independente.
