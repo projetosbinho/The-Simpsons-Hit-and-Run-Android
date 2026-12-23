@@ -111,3 +111,16 @@ O arquivo PC é uma variante maior e tem os mesmos bytes de conteúdo que as có
 - Extrair um catálogo de todas as strings dos idiomas existentes, separando interface, missões, objetivos e textos auxiliares.
 - Verificar os glifos das fontes Android para `Ç`, `Õ` e demais caracteres portugueses antes de ampliar a tradução.
 - Não ativar ainda o idioma `P` no runtime: os assets examinados ainda não mostram um chunk português independente.
+
+
+## Extração inicial de strings UTF-16LE
+
+Foi adicionada a ferramenta somente leitura `tools/extract_textbible_strings.py`. Ela percorre offsets alinhados de 2 bytes, identifica sequências candidatas UTF-16LE terminadas em NUL e exporta offset, comprimento e texto em CSV (padrão) ou JSON. É uma extração heurística de candidatos, não um parser completo da hierarquia de chunks P3D; os resultados precisam ser validados antes de gerar patches.
+
+Uso:
+```bash
+python3 tools/extract_textbible_strings.py srr2android.p3d --format csv --output srr2-strings.csv
+python3 tools/extract_textbible_strings.py srr2android.p3d --format json --output srr2-strings.json
+```
+
+Teste local em `srr2android.p3d` (653.434 bytes): compilação Python passou e a ferramenta encontrou 8.024 sequências candidatas. As strings de menu modificadas no arquivo `srr2android_menu_ptbr_test.p3d` aparecem nos offsets esperados. Esse número é inventário heurístico, não quantidade certificada de entradas TextBible.
