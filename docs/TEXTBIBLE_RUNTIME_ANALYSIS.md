@@ -162,3 +162,14 @@ O inventário local confirmou:
 - `srr2(1).p3d`: variante distinta, com contagens diferentes; permanece sem classificação.
 
 A ferramenta e os resultados metodológicos foram versionados; os P3D e os textos extraídos permanecem fora do Git por serem recursos proprietários do jogo.
+
+
+### Catálogo de comparação gerado localmente
+
+Foi gerado, fora do repositório, o arquivo `srr2android_ptbr_reference_catalog.csv` com 1.584 pares candidatos entre o chunk inglês do Android e o chunk de referência PT-BR do PC. O catálogo inclui ordinal, offsets relativos aos chunks, texto inglês, texto português bruto, igualdade e uma marcação de revisão editorial.
+
+- 88 pares são idênticos e 1.496 diferentes.
+- 393 linhas contêm pelo menos um dos caracteres suspeitos `Ä ä ß Ñ Ö Ü` e foram marcadas para revisão.
+- A coluna de alinhamento avisa que o ordinal é heurístico; não deve ser usado sozinho para gravar traduções no asset.
+
+A variante `srr2(1).p3d` foi classificada como uma revisão distinta do TextBible multilíngue: seus chunks `E/F/G/S` contêm amostras coerentes em inglês, francês, alemão e espanhol, enquanto o chunk `I` retorna marcadores `???` na extração heurística. Seus tamanhos e contagens não correspondem ao Android atual, portanto não será usada como fonte direta de patch.
