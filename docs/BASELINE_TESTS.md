@@ -20,7 +20,8 @@ Registrar o estado técnico do port herdado de Carlox33 antes de qualquer altera
 ## Resultados já observados
 - Run `51351475841`: falhou na configuração do Android SDK ao tentar instalar o pacote obsoleto `tools`. O workflow foi corrigido para instalar `platform-tools`.
 - Run `51352168367`: configuração do SDK concluída; a compilação Gradle falhou porque `com.fpliu.ndk.pkg.prefab.android.21:ffmpeg:6.0` não está publicado nos repositórios Maven consultados. A análise do exemplo oficial do pacote confirmou que o arquivo FFmpeg 6.0 é distribuído separadamente em uma release do repositório `ndk-pkg-prefab-aar-maven-repo`.
-- O workflow foi atualizado para baixar esse arquivo, validar seu SHA-256 pelo manifesto da release e extraí-lo no Maven local antes da compilação. A nova execução ainda precisa confirmar que a dependência foi instalada e que o build avança.
+- Run `51353387124`: checkout da baseline, Java, SDK, CMake e NDK concluíram com sucesso; o arquivo FFmpeg (112,9 MiB) também foi baixado. A etapa de checksum falhou porque `sha256sum --check` procurou o arquivo no diretório de trabalho, embora o download estivesse em `/tmp`. A extração e o build foram ignorados em consequência.
+- Correção aplicada no workflow no commit `71dc448368f2b635ee5e2f12cd80a7ef7a1584c4`: a verificação SHA-256 agora é executada com `/tmp` como diretório de trabalho. A próxima execução deverá confirmar checksum, extração do Maven local e compilação.
 
 ## Limites
 Build bem-sucedido comprova compilação nesse ambiente; não comprova que o jogo inicia, que todas as fases funcionam ou que não há falhas em execução. Na inspeção inicial não foi identificada uma suíte própria de testes automatizados de gameplay. Testes funcionais no Android e análise de logs serão registrados separadamente.
