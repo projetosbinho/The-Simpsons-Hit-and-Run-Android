@@ -203,7 +203,7 @@ A referência PC contém substituições sistemáticas nos textos portugueses. E
 - `CÜMERA` → `CÂMERA`
 - `CAMINHÖES` → `CAMINHÕES`
 
-Foi adicionada `tools/normalize_ptbr_reference.py`, que sugere apenas substituições de caracteres conhecidas e grava um novo CSV; não modifica P3D. O catálogo de revisão `srr2android_ptbr_review_catalog.csv` contém 1.705 linhas e 405 sugestões de reparação de caracteres. Todas as sugestões estão marcadas para revisão editorial: não são aprovadas automaticamente e não devem ser aplicadas em assets sem validação contextual.
+Foi adicionada `tools/normalize_ptbr_reference.py`, que sugere apenas substituições de caracteres conhecidas e grava um novo CSV; não modifica P3D. O catálogo de revisão `srr2android_ptbr_review_catalog.csv` contém 1.705 linhas e 401 sugestões de reparação de caracteres. Todas as sugestões estão marcadas para revisão editorial: não são aprovadas automaticamente e não devem ser aplicadas em assets sem validação contextual.
 
 Exemplo:
 ```bash
@@ -218,3 +218,8 @@ python3 tools/normalize_ptbr_reference.py android-vs-ptbr.csv \
 O normalizador espera a coluna `source_text` do comparador. O catálogo gerado manualmente para a Biblioteca usa a coluna `ptbr_reference_raw`; nesse caso, passe `--source-column ptbr_reference_raw`.
 
 Ainda não foi aplicado nenhum patch ao P3D. A igualdade das chaves prova que a referência pode ser associada sem depender da ordem, mas a transferência exige revisão dos 1.496 textos diferentes, correção editorial, análise de comprimento/offsets e teste de glifos/fontes antes de reconstruir o buffer.
+
+
+### Ajuste do normalizador após revisão de contexto
+
+A primeira regra experimental também convertia `ü` em `â`, mas a inspeção de contexto mostrou ocorrências válidas na grafia portuguesa antiga (por exemplo, `Delinqüentes` e `seqüência`). Essa substituição foi removida. A ferramenta agora preserva `ü` e só converte `Ü` maiúsculo em `Â` nos casos identificados como corrupção de `CÜMERA`. O catálogo de revisão foi regenerado: 401 linhas recebem sugestão de reparação. Ainda é necessária revisão editorial, inclusive para atualizar grafias antigas conforme o português brasileiro atual.
