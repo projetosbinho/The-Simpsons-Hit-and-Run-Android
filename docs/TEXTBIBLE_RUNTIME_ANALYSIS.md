@@ -124,3 +124,41 @@ python3 tools/extract_textbible_strings.py srr2android.p3d --format json --outpu
 ```
 
 Teste local em `srr2android.p3d` (653.434 bytes): compilação Python passou e a ferramenta encontrou 8.024 sequências candidatas. As strings de menu modificadas no arquivo `srr2android_menu_ptbr_test.p3d` aparecem nos offsets esperados. Esse número é inventário heurístico, não quantidade certificada de entradas TextBible.
+
+
+## Descoberta de uma referência de localização PT-BR no TextBible PC
+
+A inspeção estrutural confirmou que estes P3D são containers TextBible com cabeçalho `P3D\xff`, chunk raiz `0x0001800D` e chunks de idioma `0x0001800E`. O caminho interno de cada chunk termina em `srr2E/F/G/I/S`, e o byte seguinte identifica o idioma.
+
+A variante `srr2pc.p3d` contém cinco chunks identificados como `E`, `F`, `G`, `I` e `S`. A extração heurística encontrou 1.584 sequências de texto em cada chunk. As sequências extraídas dos cinco chunks são idênticas entre si e estão em português brasileiro. Isso indica que este arquivo é uma referência PT-BR muito útil, mas não representa cinco traduções independentes: os cinco slots de idioma repetem o mesmo conteúdo português.
+
+Comparando o chunk `E` do Android original com o chunk `E` de `srr2pc.p3d`, a ferramenta encontrou 1.584 pares candidatos pela ordem de extração:
+- 88 pares têm texto idêntico;
+- 1.496 pares têm texto diferente.
+
+Os primeiros pares incluem traduções de objetivos, mensagens, opções e nomes de veículos. Portanto, a referência PC pode servir de base para recuperar uma grande parte do texto PT-BR, não apenas menus. A ordem de extração é uma correspondência heurística, não uma chave TextBible comprovada; nenhum patch automático foi aplicado.
+
+A referência também contém grafias/corrupções que precisam de revisão editorial, por exemplo `NÄO`, `Caminhäo`, `Missäo`, `CONSTRUßÄO` e `AVÑ`. Esses caracteres estão efetivamente gravados como codepoints Unicode no arquivo, não são apenas uma falha de exibição do terminal. Não aplicar substituições globais sem contexto: `Ä/ä`, `ß` e `Ñ` precisam ser mapeados conforme cada palavra e contexto. A fonte Android ainda precisa ser verificada separadamente quanto aos glifos acentuados.
+
+### Nova ferramenta de comparação
+
+Foi adicionada `tools/compare_textbible.py`, que:
+- valida o cabeçalho P3D e os limites dos chunks;
+- identifica cada chunk pelo ID de idioma;
+- extrai sequências candidatas UTF-16LE e compara dois idiomas por ordem;
+- exporta CSV ou JSON com offsets locais, textos e indicação de igualdade;
+- não modifica os arquivos de entrada.
+
+Exemplo de uso com os arquivos de referência:
+```bash
+python3 tools/compare_textbible.py srr2android.p3d srr2pc.p3d \
+  --target-language E --source-language E \
+  --format csv --output android-en-vs-pc-ptbr.csv
+```
+
+O inventário local confirmou:
+- Android: chunks `E/F/G/I/S` com 1.584 / 1.580 / 1.575 / 1.705 / 1.580 sequências candidatas;
+- PC de referência: cinco chunks com 1.584 sequências candidatas cada, todas as cinco listas extraídas iguais;
+- `srr2(1).p3d`: variante distinta, com contagens diferentes; permanece sem classificação.
+
+A ferramenta e os resultados metodológicos foram versionados; os P3D e os textos extraídos permanecem fora do Git por serem recursos proprietários do jogo.
