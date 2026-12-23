@@ -71,3 +71,35 @@ A instalação Android do port usa os assets originais do jogo copiados para a p
 Referências públicas consultadas:
 - Fórum Donut Team, tópico “Custom Fonts”: identifica os seis arquivos Scrooby acima como arquivos de frontend relevantes para fontes do jogo.
 - Documentação de instalação do port Android: informa que os assets originais de PC devem ser copiados para a pasta de dados do app e alerta contra usar assets de uma versão filtrada/incompatível.
+## Lista Unicode compartilhada pelo pipeline de fontes
+
+A investigação do pipeline original confirmou que `p3dmakefont -u` recebe
+`srr2.X`, uma lista de codepoints hexadecimais produzida pelo build da
+TextBible. O script original `buildtext.bat` compila `srr2.xls` e concatena
+`srr2.E`, `srr2.F`, `srr2.G`, `srr2.I`, `srr2.S` e `nullchar.txt` em
+`srr2.X`. O `buildfonts.bat` usa essa mesma lista para criar as fontes
+Scrooby padrão:
+
+| Arquivo gerado | Nome interno da fonte | TTF de origem |
+|---|---|---|
+| `font0_16.p3d` | `boulder_16` | `boulder.ttf` |
+| `font0_24.p3d` | `boulder_24` | `boulder.ttf` |
+| `font1_14.p3d` | `Tt2001m__14` | `UNIVER01.TTF` |
+| `font2_12.p3d` | `swz721mi_12` | `swz721mi.ttf` |
+| `font3_12.p3d` | `swz721n_10` | `Tt2001m_.ttf` |
+
+Esses nomes e caminhos vêm dos scripts públicos de build do jogo. Eles
+identificam os arquivos de fonte que devem ser inspecionados nos assets
+reais; ainda não determinam qual nome interno está associado aos rótulos
+da página inicial. A associação final continua dependendo do TextStyle
+da página e do arquivo `.ts` referenciado.
+
+O utilitário `tools/add_ptbr_unicode_to_list.py` prepara uma cópia da lista
+`srr2.X` com os codepoints PT-BR ausentes, sem sobrescrever a lista original.
+Isso permite reconstruir experimentalmente todas as fontes geradas pelo
+pipeline com o mesmo conjunto de caracteres.
+
+Referências públicas:
+- `https://github.com/Svxy/The-Simpsons-Hit-and-Run/blob/0cf35df0a921a803a69d0da4c2aca02aa2543f03/game/build/art/frontend/buildtext.bat`
+- `https://github.com/Svxy/The-Simpsons-Hit-and-Run/blob/0cf35df0a921a803a69d0da4c2aca02aa2543f03/game/build/art/frontend/buildfonts.bat`
+- `https://github.com/Svxy/The-Simpsons-Hit-and-Run/blob/0cf35df0a921a803a69d0da4c2aca02aa2543f03/game/build/art/frontend/pc/fonts.bat`
