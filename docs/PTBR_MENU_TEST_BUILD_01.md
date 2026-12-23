@@ -1,38 +1,71 @@
 # PT-BR menu smoke test — build 01
 
-Status: **Library test asset structurally audited; not device-tested. The separately downloaded `srr2android_menu_ptbr_test_v2.p3d` is not yet audited.**
+Status: **P3D v2 structurally audited; not yet tested in the Android game.**
 
-## Audited Library files
+## Audited files
 
 - Original: `srr2android.p3d`
   - Size: 653,434 bytes
   - SHA-256: `5e83b1b4509cdad1685a87b5f2e128e01d6135b62ff7b44775f01536bd99507d`
-- Test asset: `srr2android_menu_ptbr_test.p3d`
-  - Size: 653,434 bytes
-  - SHA-256: `5799b7a7491376b016d107d241492906eb1a75847fda24fbb6b5f78a348cd24c`
+- Downloaded test asset: `srr2android_menu_ptbr_test_v2.p3d`
+  - Size: 653,588 bytes
+  - SHA-256: `8216a9a6061b7e80d668942830abea29769f23fad51ac45b74b9f7ba3bb146fa`
+- Approval list: `srr2android_menu_ptbr_test_aprovadas.csv`
+  - 39 rows marked `approved=true`.
 
-## Structural audit
+## Structural audit of v2
 
-Both files parse as P3D TextBible assets. They contain the same five language chunks (E, F, G, I, S), each with 1,705 entries. Hash keys and entry counts remain consistent.
+The original and v2 both parse as P3D TextBible assets. Both contain the same five language chunks (E, F, G, I, S), each with 1,705 entries. All hash keys, language IDs, and resource names match.
 
-Compared by string hash, the Library test asset changes exactly six entries:
-- Chunk E: `0x000FB21B` LOAD GAME → CARREGAR
-- Chunk E: `0x00122396` OPTIONS → OPÇÕES
-- Chunk E: `0x00127061` OPTIONS → OPÇÕES
-- Chunk E: `0x0023A9D6` NEW GAME → INICIAR
-- Chunk F: `0x00122396` OPTIONS → OPÇÕES
-- Chunk F: `0x00127061` OPTIONS → OPÇÕES
+Exactly 39 text entries differ, all in the English (E) chunk. Every difference matches one approved CSV row exactly. The French (F), German (G), Italian (I), and Spanish (S) language chunks are byte-identical to the original.
 
-Chunks G, I, and S are byte-identical to the original. The original asset was not modified.
+The rebuilt file's P3D header size, root chunk size, language chunk boundaries, UTF-16 buffers, hash arrays, and offsets passed the parser's consistency checks. The original file was not modified.
 
-## Important distinction: downloaded v2 file
+## Translation changes
 
-The file downloaded to the user's Galaxy A22 was reported by the device as 653,588 bytes, with P3D signature `P3D\xff` and SHA-256 `8216a9a6061b7e80d668942830abea29769f23fad51ac45b74b9f7ba3bb146fa`. Its exact bytes are not currently available in the project workspace, so its internal chunks and strings have **not** been audited. Do not assume it is identical to the Library test asset described above.
+The 39 approved strings are:
+- `0x0000140E` On → Ativado
+- `0x00007050` PAUSE MENU → MENU DE PAUSA
+- `0x00008EDE` Press START button → Pressione o botão START
+- `0x00009659` Bonus Mission → Missão bônus
+- `0x0000D6CA` BRAKE / REVERSE → FREIO / RÉ
+- `0x0001136E` SURROUND SOUND → SOM SURROUND
+- `0x00017AD8` Camera → Câmera
+- `0x00028B9D` ACCELERATION → ACELERAÇÃO
+- `0x0002992A` Select Language → Selecionar idioma
+- `0x00033A34` ACTION / GET OUT → AÇÃO / SAIR
+- `0x0003C9D3` Multiplayer → Multijogador
+- `0x00043599` Buy → Comprar
+- `0x000439AB` SELECT TRACK AND NUMBER OF LAPS → SELECIONE A PISTA E O NÚMERO DE VOLTAS
+- `0x0004681E` SETTINGS → CONFIGURAÇÕES
+- `0x000501C6` Off → Desativado
+- `0x000557A3` Cancel → Cancelar
+- `0x0006703D` BACK → VOLTAR
+- `0x00069566` Character Controls → CONTROLES DO PERSONAGEM
+- `0x00074BEA` Press START to Continue → Pressione START para continuar
+- `0x00087698` QUIT TO MAIN MENU → SAIR PARA O MENU PRINCIPAL
+- `0x00088DF2` PRESS START → PRESSIONE START
+- `0x000985D3` BRAKE → FREIO
+- `0x000A0183` Quit → Sair
+- `0x000AAE6C` ACCELERATE → ACELERAR
+- `0x000B4686` Retry Mission? → Tentar a missão novamente?
+- `0x000B7A0F` Story Missions → Missões da história
+- `0x000C7787` Loading new mission. Please wait. → Carregando nova missão. Aguarde.
+- `0x000FB21B` LOAD GAME → CARREGAR JOGO
+- `0x0010833C` Start Mission → Iniciar missão
+- `0x00110650` Configure Controllers → Configurar controles
+- `0x00122396` OPTIONS → OPÇÕES
+- `0x00127061` OPTIONS → OPÇÕES
+- `0x00150EF1` PRESS START → PRESSIONE START
+- `0x0020C5B9` CONTINUE → CONTINUAR
+- `0x0023A9D6` NEW GAME → NOVO JOGO
+- `0x00280048` Back → Voltar
+- `0x002C7552` Continue → Continuar
+- `0x002CC916` QUIT GAME → SAIR DO JOGO
+- `0x002D6961` Continue Without Saving → Continuar sem salvar
 
-## Translation approval status
+## Scope and limitations
 
-The organized 1,705-entry catalog currently has zero entries marked as approved. The six strings above are observed changes in the existing Library test asset, not evidence that a full menu translation has been reviewed or approved.
+This audit proves structural consistency and exact agreement with the approved CSV; it does not prove that every translation is contextually ideal, that all menu screens are translated, or that the game renders the asset correctly.
 
-## Device test status and safety
-
-No P3D test has been confirmed working on the Samsung Galaxy A22. Do not replace any game resource with the downloaded v2 file. First obtain and audit its exact bytes, then identify the resource-loading path and prepare a backup-based test. A valid P3D signature alone is not proof of correct internal content or game compatibility.
+No test on the Samsung Galaxy A22 has been confirmed. Do not overwrite the installed game's original resource. Next validation should use a backup-based test and visually check menu rendering, accented characters, truncation, and navigation.
