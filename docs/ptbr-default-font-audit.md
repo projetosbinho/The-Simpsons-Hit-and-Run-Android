@@ -39,3 +39,34 @@ inicial nos assets do jogo e então testar o arquivo apontado por ele.
 
 Não foram alterados `defaultfont.h`, `ADLIBN.TTF`, os recursos P3D do jogo,
 nem a tradução v4.
+## Auditoria adicional do TTF de origem
+
+Em 23/12/2026, a tabela `cmap` do arquivo versionado
+`code/font/ADLIBN.TTF` foi lida diretamente. O TTF tem 51.248 bytes e
+usa uma subtabela Unicode format 4 (plataforma 3, encoding 1). Todos os 24
+caracteres da lista PT-BR padrão do projeto estão mapeados no TTF:
+
+`á à ã â é ê í ó ô õ ú ç Á À Ã Â É Ê Í Ó Ô Õ Ú Ç`.
+
+Isso demonstra que os desenhos/caracteres correspondentes existem no TTF de
+origem. Portanto, a ausência de oito caracteres no P3D embutido não pode ser
+atribuída simplesmente à falta desses caracteres na tabela Unicode do TTF.
+
+O comando de geração em `code/font/buildfont.bat` também passa o arquivo
+`exportart/frontend/scrooby/resource/txtbible/srr2.X` à opção `-u` do
+`p3dmakefont`. O arquivo `srr2.X` não está versionado na branch auditada, e
+a semântica exata da opção `-u` ainda precisa ser confirmada na documentação
+ou no código da ferramenta. Assim, é uma hipótese plausível — ainda não
+comprovada — que o conjunto de caracteres do P3D gerado tenha sido limitado
+pelo conteúdo desse arquivo de entrada ou por outra regra do gerador.
+
+### Próxima verificação técnica
+
+1. Identificar a semântica exata de `p3dmakefont -u`.
+2. Obter/gerar uma entrada de caracteres que inclua todos os caracteres usados
+   pela tradução PT-BR, sem alterar a fonte TTF.
+3. Gerar uma cópia experimental de `defaultfont.h` e validar a tabela de
+   glifos e a ordenação exigida por `FindGlyph()`.
+4. Manter essa experiência separada da fonte efetiva do menu: o mapeamento
+   TextStyle → `.ts` → `Font data` ainda precisa ser resolvido nos assets
+   Scrooby da instalação.
