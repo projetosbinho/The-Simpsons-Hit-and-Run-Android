@@ -66,11 +66,17 @@ CGuiTextBible::GetLocalizedText( const char* stringID )
 }
 
 void
-CGuiTextBible::SetCurrentLanguage( const Scrooby::XLLanguage language )
+CGuiTextBible::SetCurrentTextLanguage( const Scrooby::XLLanguage language )
 {
     Scrooby::App::GetInstance()->SetLocalizationLanguage( language );
 
     s_currentLanguage = language;
+}
+
+void
+CGuiTextBible::SetCurrentLanguage( const Scrooby::XLLanguage language )
+{
+    SetCurrentTextLanguage( language );
 
     GetSoundManager()->SetDialogueLanguage( language );
 }
