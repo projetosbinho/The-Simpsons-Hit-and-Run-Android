@@ -1,0 +1,95 @@
+name: PT-BR Android test APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ptbr-android-test
+  cancel-in-progress: false
+
+jobs:
+  android-build:
+    name: Build PT-BR Android debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      BUILD_REF: feature/pt-br-language
+      FFMPEG_RELEASE: 2023.08.14.00.12
+      FFMPEG_ARCHIVE: 2023.08.14.00.12-com-fpliu-ndk-pkg-prefab-android-21-ffmpeg-6.0.tar.xz
+
+    steps:
+      - name: Checkout PT-BR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BUILD_REF }}
+          submodules: recursive
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install pinned Android build components
+        run: |
+          sdkmanager --install \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "cmake;4.1.2" \
+            "ndk;28.2.13676358"
+
+      - name: Install verified FFmpeg Prefab package
+        run: |
+          set -euo pipefail
+          base_url="https://github.com/leleliu008/ndk-pkg-prefab-aar-maven-repo/releases/download/${FFMPEG_RELEASE}"
+          archive="/tmp/${FFMPEG_ARCHIVE}"
+          checksums="/tmp/ffmpeg-prefab-sha256sums.txt"
+
+          curl --fail --location --retry 3 "${base_url}/${FFMPEG_ARCHIVE}" --output "${archive}"
+          curl --fail --location --retry 3 "${base_url}/sha256sums.txt" --output "${checksums}"
+          grep -F "  ${FFMPEG_ARCHIVE}" "${checksums}" | (cd /tmp && sha256sum --check -)
+
+          mkdir -p "${HOME}/.m2/repository"
+          tar -xJf "${archive}" --strip-components=1 -C "${HOME}/.m2/repository"
+          test -f "${HOME}/.m2/repository/com/fpliu/ndk/pkg/prefab/android/21/ffmpeg/6.0/ffmpeg-6.0.pom"
+          test -f "${HOME}/.m2/repository/com/fpliu/ndk/pkg/prefab/android/21/ffmpeg/6.0/ffmpeg-6.0.aar"
+
+      - name: Record source revision
+        working-directory: .
+        run: |
+          {
+            echo "Requested branch: ${BUILD_REF}"
+            echo "Built commit: $(git rev-parse HEAD)"
+            echo "Workflow commit: ${GITHUB_SHA}"
+          } | tee ptbr-build-identity.txt
+          test "$(git branch --show-current)" = "${BUILD_REF}"
+
+      - name: Build debug APK (armeabi-v7a and arm64-v8a)
+        working-directory: android-project
+        run: bash ./gradlew --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Generate APK checksum
+        if: success()
+        run: |
+          sha256sum android-project/app/build/outputs/apk/debug/*.apk | tee ptbr-apk-sha256.txt
+
+      - name: Upload test APK and build report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simpsons-hit-and-run-ptbr-debug-${{ github.run_number }}
+          path: |
+            android-project/app/build/outputs/apk/debug/*.apk
+            android-project/app/build/outputs/logs/**
+            ptbr-build-identity.txt
+            ptbr-apk-sha256.txt
+          if-no-files-found: warn
+          retention-days: 30
